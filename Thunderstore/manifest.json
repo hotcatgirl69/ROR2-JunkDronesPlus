@@ -1,7 +1,7 @@
 {
   "name": "JunkDronesPlus",
   "version_number": "1.0.2",
-  "website_url": "",
+  "website_url": "https://github.com/hotcatgirl69/ROR2-JunkDronesPlus",
   "description": "Improvements to Junk Drones: items go straight to your inventory, plus cooldown timers in the ally list.",
   "dependencies": [
     "bbepis-BepInExPack-5.4.2122"

@@ -11,8 +11,8 @@ Junk Drone items go straight into your inventory instead of scattering all over 
 ## Multiplayer
 
 - Only the host needs the mod for items to be deposited.
-- Clients need the mod to see cooldowns.
-- The chat message says which player got the items.
+- Clients need the mod to see the cooldowns.
+- Chat messages name the player who got the items, such as *"Junk Drone gave Bob Tougher Times."*
 
 ## Configuration
 
@@ -22,3 +22,9 @@ Junk Drone items go straight into your inventory instead of scattering all over 
 | `General.ChatMessages` | `true` | Announce deposited items in chat. |
 | `General.ShowCooldown` | `true` | Show the cooldown next to Junk Drone names in the ally list. |
 | `Debug.DebugLogging` | `false` | Log deposits to the BepInEx console. |
+
+## Installation
+
+Requires [BepInExPack](https://thunderstore.io/c/riskofrain2/p/bbepis/BepInExPack/). Download the zip from [Thunderstore](https://thunderstore.io/c/riskofrain2/p/SeveredEnvy/JunkDronesPlus/) or [GitHub](https://github.com/hotcatgirl69/ROR2-JunkDronesPlus/releases), then copy its `plugins/JunkDronesPlus` folder into `BepInEx/plugins/`. Settings are in `BepInEx/config/SeveredEnvy.JunkDronesPlus.cfg` after the first launch.
+
+Found a bug? [Open an issue on GitHub](https://github.com/hotcatgirl69/ROR2-JunkDronesPlus/issues).
