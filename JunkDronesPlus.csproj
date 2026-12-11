@@ -32,7 +32,8 @@
         'VERSION = "([^"]+)"').Groups[1].Value)</PluginVersion>
       <ManifestVersion>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(MSBuildProjectDirectory)\Thunderstore\manifest.json')),
         '"version_number":\s*"([^"]+)"').Groups[1].Value)</ManifestVersion>
-      <PackStaging>$(BaseIntermediateOutputPath)thunderstore\</PackStaging>
+      <!-- Outside OneDrive: it turns this folder into cloud placeholders that can't be deleted. -->
+      <PackStaging>$(TEMP)\$(AssemblyName)-thunderstore\</PackStaging>
       <PackDir>$(MSBuildProjectDirectory)\bin\Thunderstore\</PackDir>
     </PropertyGroup>
     <Error Condition="'$(PluginVersion)' != '$(ManifestVersion)'"
