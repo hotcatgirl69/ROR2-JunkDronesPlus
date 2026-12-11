@@ -39,6 +39,7 @@
       Text="Version mismatch: Plugin.cs VERSION is $(PluginVersion) but Thunderstore/manifest.json is $(ManifestVersion)." />
     <ItemGroup>
       <PackFiles Include="$(MSBuildProjectDirectory)\Thunderstore\*" />
+      <PackFiles Include="$(MSBuildProjectDirectory)\README.md" />
     </ItemGroup>
     <RemoveDir Directories="$(PackStaging)" />
     <Copy SourceFiles="@(PackFiles)" DestinationFolder="$(PackStaging)" />
