@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.3
+
+- README: added install instructions and a link to the GitHub repo for source code and bug reports.
+
 ## 1.0.2
 
 - Shorter chat message in grey, like the game's pickup messages: "Junk Drone gave you Lens-Maker's Glasses."

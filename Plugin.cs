@@ -18,7 +18,7 @@ namespace JunkDronesPlus
     {
         public const string GUID = "SeveredEnvy.JunkDronesPlus";
         public const string NAME = "JunkDronesPlus";
-        public const string VERSION = "1.0.2";
+        public const string VERSION = "1.0.3";
 
         internal static ConfigEntry<bool> Enabled;
         internal static ConfigEntry<bool> ChatMessages;
