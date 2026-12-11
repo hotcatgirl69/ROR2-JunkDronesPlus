@@ -1,0 +1,53 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>JunkDronesPlus</AssemblyName>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <OutputPath>bin\$(Configuration)\JunkDronesPlus\</OutputPath>
+  </PropertyGroup>
+
+  <!-- Easiest route: the RoR2 modding NuGet feed.
+       Add https://nuget.bepinex.dev/v3/index.json as a NuGet source. -->
+  <ItemGroup>
+    <PackageReference Include="BepInEx.Core" Version="5.4.*" />
+    <PackageReference Include="UnityEngine.Modules" Version="2021.3.33" IncludeAssets="compile" />
+    <PackageReference Include="RiskOfRain2.GameLibs" Version="*-*" />
+  </ItemGroup>
+
+  <!-- Copy the build into the local r2modman profile. Skipped if the folder doesn't exist. -->
+  <PropertyGroup>
+    <R2ModmanPlugins>$(AppData)\r2modmanPlus-local\RiskOfRain2\profiles\Default\BepInEx\plugins</R2ModmanPlugins>
+  </PropertyGroup>
+  <Target Name="CopyToR2Modman" AfterTargets="Build" Condition="Exists('$(R2ModmanPlugins)')">
+    <Copy SourceFiles="$(TargetPath)"
+      DestinationFolder="$(R2ModmanPlugins)\SeveredEnvy-$(AssemblyName)" />
+  </Target>
+
+  <!-- Release builds produce a Thunderstore zip in bin/Thunderstore/. -->
+  <Target Name="PackThunderstore" AfterTargets="Build" Condition="'$(Configuration)' == 'Release'">
+    <PropertyGroup>
+      <PluginVersion>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(MSBuildProjectDirectory)\Plugin.cs')),
+        'VERSION = "([^"]+)"').Groups[1].Value)</PluginVersion>
+      <ManifestVersion>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(MSBuildProjectDirectory)\Thunderstore\manifest.json')),
+        '"version_number":\s*"([^"]+)"').Groups[1].Value)</ManifestVersion>
+      <PackStaging>$(BaseIntermediateOutputPath)thunderstore\</PackStaging>
+      <PackDir>$(MSBuildProjectDirectory)\bin\Thunderstore\</PackDir>
+    </PropertyGroup>
+    <Error Condition="'$(PluginVersion)' != '$(ManifestVersion)'"
+      Text="Version mismatch: Plugin.cs VERSION is $(PluginVersion) but Thunderstore/manifest.json is $(ManifestVersion)." />
+    <ItemGroup>
+      <PackFiles Include="$(MSBuildProjectDirectory)\Thunderstore\*" />
+    </ItemGroup>
+    <RemoveDir Directories="$(PackStaging)" />
+    <Copy SourceFiles="@(PackFiles)" DestinationFolder="$(PackStaging)" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(PackStaging)plugins\$(AssemblyName)" />
+    <MakeDir Directories="$(PackDir)" />
+    <ZipDirectory SourceDirectory="$(PackStaging)"
+      DestinationFile="$(PackDir)$(AssemblyName)-$(PluginVersion).zip" Overwrite="true" />
+    <Message Importance="high"
+      Text="Thunderstore package: $(PackDir)$(AssemblyName)-$(PluginVersion).zip" />
+  </Target>
+
+</Project>

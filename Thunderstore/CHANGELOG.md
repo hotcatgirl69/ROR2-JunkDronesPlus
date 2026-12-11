@@ -1,0 +1,31 @@
+# Changelog
+
+## 1.0.2
+
+- Shorter chat message in grey, like the game's pickup messages: "Junk Drone gave you Lens-Maker's Glasses."
+
+## 1.0.1
+
+- README: updated the cooldown display description to match 1.0.0.
+- Multiplayer chat message now leads with the owner's name, e.g. "Player1's Junk Drone deposited 3 temporary items: …".
+
+## 1.0.0
+
+- Clients with the mod now see Junk Drone cooldowns too (the host sends them).
+- Cooldowns show time left and the full cooldown, e.g. `1:40 / 2:00`.
+- Chat message now says how many items were deposited and that they're temporary.
+
+## 0.3.0
+
+- Show each Junk Drone's cooldown in the ally list (host and single player).
+- Read drone tier from the game's upgrade counter.
+
+## 0.2.1
+
+- Fix the mod failing to load (and no config file) if the Junk Drone state couldn't be found.
+- Debug logging now follows the config setting.
+- Fix a small memory leak when a drone was destroyed mid-drop.
+
+## 0.2.0
+
+- First release.
