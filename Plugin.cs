@@ -268,15 +268,11 @@ namespace JunkDronesPlus
             var body = __instance.sourceMaster.GetBody();
             if (!CooldownSync.IsJunkDrone(body)) return;
 
-            if (!CooldownSync.cooldowns.TryGetValue(body.netId, out var cooldown))
-            {
-                // Hasn't used its ability since we started tracking. Only the host can tell if it's ready.
-                if (NetworkServer.active && body.skillLocator.primary.stock > 0)
-                    __instance.nameLabel.text = $"{cachedBestName(__instance)} (<color=#7CFC00>Ready</color>)";
-                return;
-            }
-
-            var remaining = cooldown.readyAt.timeUntilClamped;
+            // No entry means this body hasn't used its ability yet: new bodies (bought, or carried
+            // into a new stage) start ready, and the host sends every stored entry to clients on hello.
+            var remaining = CooldownSync.cooldowns.TryGetValue(body.netId, out var cooldown)
+                ? cooldown.readyAt.timeUntilClamped
+                : 0f;
             var suffix = remaining <= 0f
                 ? "<color=#7CFC00>Ready</color>"
                 : $"<color=#FFD700>{FormatTime(remaining)}</color><color=#9A9A9A> / {FormatTime(cooldown.total)}</color>";
