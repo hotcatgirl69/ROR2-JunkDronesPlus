@@ -45,7 +45,7 @@ namespace JunkDronesPlus
             CommandCubes = Config.Bind("Command", "CommandCubes", true,
                 "With the Artifact of Command, Junk Drones drop Command cubes so you choose each item. Turn off to get random items straight into your inventory instead.");
             DebugLogging = Config.Bind("Debug", "DebugLogging", false,
-                "Log deposits and drone tiers to the BepInEx console.");
+                "Log deposits to the BepInEx console.");
 
             CooldownSync.Init();
             new Harmony(GUID).PatchAll();
