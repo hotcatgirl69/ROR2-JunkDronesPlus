@@ -23,6 +23,7 @@ Junk Drone items go straight into your inventory instead of scattering all over 
 | `General.ChatMessages` | `true` | Announce deposited items in chat. |
 | `General.ShowCooldown` | `true` | Show the cooldown next to Junk Drone names in the ally list. |
 | `General.UseWhenReady` | `true` | Use the ability as soon as it is off cooldown, without waiting to catch up to you. |
+| `Command.CommandCubes` | `true` | With the Artifact of Command, drop Command cubes so you choose each item. Off: random items go straight to your inventory. |
 | `Debug.DebugLogging` | `false` | Log deposits to the BepInEx console. |
 
 ## Installation

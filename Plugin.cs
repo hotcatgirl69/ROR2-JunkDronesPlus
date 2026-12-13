@@ -24,6 +24,7 @@ namespace JunkDronesPlus
         internal static ConfigEntry<bool> ChatMessages;
         internal static ConfigEntry<bool> ShowCooldown;
         internal static ConfigEntry<bool> UseWhenReady;
+        internal static ConfigEntry<bool> CommandCubes;
         internal static ConfigEntry<bool> DebugLogging;
         internal static ManualLogSource Log;
 
@@ -38,6 +39,8 @@ namespace JunkDronesPlus
                 "Show each Junk Drone's cooldown next to its name in the ally list. Clients need the mod installed to see it.");
             UseWhenReady = Config.Bind("General", "UseWhenReady", true,
                 "Junk Drones use their ability as soon as it's off cooldown, instead of waiting to catch up to you. Only the host needs this.");
+            CommandCubes = Config.Bind("Command", "CommandCubes", true,
+                "With the Artifact of Command, Junk Drones drop Command cubes so you choose each item. Turn off to get random items straight into your inventory instead.");
             DebugLogging = Config.Bind("Debug", "DebugLogging", false,
                 "Log deposits and drone tiers to the BepInEx console.");
 
@@ -221,6 +224,8 @@ namespace JunkDronesPlus
             var owner = SurprisePatch.owner;
             if (!SurprisePatch.drone || !owner || !owner.inventory) return true;
 
+            // Let the droplet land so the game turns it into a Command cube.
+            if (Plugin.CommandCubes.Value && RoR2.Artifacts.CommandArtifactManager.IsCommandArtifactEnabled) return true;
 
             var ownerBody = owner.GetBody();
             if (!ownerBody || !ownerBody.healthComponent.alive) return true;
