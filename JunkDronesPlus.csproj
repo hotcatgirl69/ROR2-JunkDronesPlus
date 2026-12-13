@@ -18,11 +18,11 @@
 
   <!-- Copy the build into the local r2modman profile. Skipped if the folder doesn't exist. -->
   <PropertyGroup>
-    <R2ModmanPlugins>$(AppData)\r2modmanPlus-local\RiskOfRain2\profiles\Default\BepInEx\plugins</R2ModmanPlugins>
+    <R2ModmanPlugins>$(AppData)\r2modmanPlus-local\RiskOfRain2\profiles\Testing\BepInEx\plugins</R2ModmanPlugins>
   </PropertyGroup>
   <Target Name="CopyToR2Modman" AfterTargets="Build" Condition="Exists('$(R2ModmanPlugins)')">
     <Copy SourceFiles="$(TargetPath)"
-      DestinationFolder="$(R2ModmanPlugins)\SeveredEnvy-$(AssemblyName)" />
+      DestinationFolder="$(R2ModmanPlugins)\SeveredEnvy-$(AssemblyName)\$(AssemblyName)" />
   </Target>
 
   <!-- Release builds produce a Thunderstore zip in bin/Thunderstore/. -->
