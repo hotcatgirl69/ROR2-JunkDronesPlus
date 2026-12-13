@@ -7,6 +7,7 @@ Junk Drone items go straight into your inventory instead of scattering all over 
 - **Direct deposit:** Each player's Junk Drone fills that player's inventory. If the owner is dead or gone, items drop normally.
 - **Chat announcement:** One message per drop, such as *"Junk Drone gave you 2x Soldier's Syringe and Tougher Times."*
 - **Cooldown display:** Junk Drones show their cooldown next to their name in the ally list, such as `Junk Drone (1:40 / 2:00)`.
+- **No waiting:** Junk Drones use their ability as soon as it is off cooldown, even if they are still catching up to you.
 
 ## Multiplayer
 
@@ -21,6 +22,7 @@ Junk Drone items go straight into your inventory instead of scattering all over 
 | `General.Enabled` | `true` | Send Junk Drone items to the owner's inventory. |
 | `General.ChatMessages` | `true` | Announce deposited items in chat. |
 | `General.ShowCooldown` | `true` | Show the cooldown next to Junk Drone names in the ally list. |
+| `General.UseWhenReady` | `true` | Use the ability as soon as it is off cooldown, without waiting to catch up to you. |
 | `Debug.DebugLogging` | `false` | Log deposits to the BepInEx console. |
 
 ## Installation

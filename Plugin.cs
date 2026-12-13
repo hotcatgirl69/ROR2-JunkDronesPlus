@@ -18,11 +18,12 @@ namespace JunkDronesPlus
     {
         public const string GUID = "SeveredEnvy.JunkDronesPlus";
         public const string NAME = "JunkDronesPlus";
-        public const string VERSION = "1.0.3";
+        public const string VERSION = "1.1.0";
 
         internal static ConfigEntry<bool> Enabled;
         internal static ConfigEntry<bool> ChatMessages;
         internal static ConfigEntry<bool> ShowCooldown;
+        internal static ConfigEntry<bool> UseWhenReady;
         internal static ConfigEntry<bool> DebugLogging;
         internal static ManualLogSource Log;
 
@@ -35,6 +36,8 @@ namespace JunkDronesPlus
                 "Announce deposited items in chat.");
             ShowCooldown = Config.Bind("General", "ShowCooldown", true,
                 "Show each Junk Drone's cooldown next to its name in the ally list. Clients need the mod installed to see it.");
+            UseWhenReady = Config.Bind("General", "UseWhenReady", true,
+                "Junk Drones use their ability as soon as it's off cooldown, instead of waiting to catch up to you. Only the host needs this.");
             DebugLogging = Config.Bind("Debug", "DebugLogging", false,
                 "Log deposits and drone tiers to the BepInEx console.");
 
@@ -208,6 +211,7 @@ namespace JunkDronesPlus
             var owner = SurprisePatch.owner;
             if (!SurprisePatch.drone || !owner || !owner.inventory) return true;
 
+
             var ownerBody = owner.GetBody();
             if (!ownerBody || !ownerBody.healthComponent.alive) return true;
 
@@ -221,6 +225,31 @@ namespace JunkDronesPlus
                 Plugin.Log.LogInfo($"Deposited {def.internalName} into {owner.name}'s inventory");
 
             return false;
+        }
+    }
+
+    // The drone's AI only uses Surprise when its skill driver's conditions are met, which makes it wait
+    // until it catches up to its owner. Firing the skill as soon as it's ready skips that wait.
+    // BaseAI only runs on the server.
+    [HarmonyPatch(typeof(RoR2.CharacterAI.BaseAI), "FixedUpdate")]
+    internal static class UseWhenReadyPatch
+    {
+        private static void Postfix(RoR2.CharacterAI.BaseAI __instance)
+        {
+            if (!Plugin.UseWhenReady.Value || !Plugin.Enabled.Value) return;
+
+            var body = __instance.body;
+            if (!CooldownSync.IsJunkDrone(body) || body.skillLocator.primary.stock <= 0) return;
+
+            // Surprise drops nothing in the Bazaar and other quiet stages, so save the cooldown.
+            if (SceneInfo.instance && SceneInfo.instance.sceneDef.sceneType == SceneType.Intermission) return;
+
+            // Only when the items can go straight into the owner's inventory.
+            var owner = __instance.master ? __instance.master.minionOwnership.ownerMaster : null;
+            var ownerBody = owner ? owner.GetBody() : null;
+            if (!ownerBody || !ownerBody.healthComponent.alive) return;
+
+            body.skillLocator.primary.ExecuteIfReady();
         }
     }
 

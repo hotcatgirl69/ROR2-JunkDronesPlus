@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.0
+
+- Junk Drones now use their ability as soon as it is off cooldown, instead of waiting to catch up to you first. Turn this off with the new `General.UseWhenReady` setting.
+
 ## 1.0.3
 
 - README: added install instructions and a link to the GitHub repo for source code and bug reports.
