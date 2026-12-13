@@ -6,6 +6,7 @@
 - The ally list now shows "Ready" for drones that haven't used their ability yet, for clients too (before, clients saw no cooldown until the drone's first use).
 - Shorter ally list names: "Junk Drone (Tier 2)" now shows as "Junk Drone T2" in the ally list and chat messages.
 - With the Artifact of Command, Junk Drones now drop Command cubes so you choose each item. Turn off the new `Command.CommandCubes` setting to get random items straight into your inventory instead.
+- Chat messages list items sorted: rarest first, then most copies, then alphabetically. Turn this off with the new `General.SortChatItems` setting.
 
 ## 1.0.3
 

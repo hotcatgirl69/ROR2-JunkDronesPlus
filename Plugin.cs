@@ -24,6 +24,7 @@ namespace JunkDronesPlus
         internal static ConfigEntry<bool> ChatMessages;
         internal static ConfigEntry<bool> ShowCooldown;
         internal static ConfigEntry<bool> UseWhenReady;
+        internal static ConfigEntry<bool> SortChatItems;
         internal static ConfigEntry<bool> CommandCubes;
         internal static ConfigEntry<bool> DebugLogging;
         internal static ManualLogSource Log;
@@ -39,6 +40,8 @@ namespace JunkDronesPlus
                 "Show each Junk Drone's cooldown next to its name in the ally list. Clients need the mod installed to see it.");
             UseWhenReady = Config.Bind("General", "UseWhenReady", true,
                 "Junk Drones use their ability as soon as it's off cooldown, instead of waiting to catch up to you. Only the host needs this.");
+            SortChatItems = Config.Bind("General", "SortChatItems", true,
+                "Sort the items in chat messages: rarest first, then most copies, then alphabetically. Off: the order the drone dropped them.");
             CommandCubes = Config.Bind("Command", "CommandCubes", true,
                 "With the Artifact of Command, Junk Drones drop Command cubes so you choose each item. Turn off to get random items straight into your inventory instead.");
             DebugLogging = Config.Bind("Debug", "DebugLogging", false,
@@ -188,15 +191,39 @@ namespace JunkDronesPlus
             deposited.Clear();
         }
 
+        private static int Rarity(ItemTier tier)
+        {
+            switch (tier)
+            {
+                case ItemTier.Tier3: return 3;
+                case ItemTier.Tier2: return 2;
+                case ItemTier.Tier1: return 1;
+                default: return 0;
+            }
+        }
+
         private static void Announce()
         {
-            var names = deposited
+            var items = deposited
                 .GroupBy(p => p)
                 .Select(g =>
                 {
                     var def = PickupCatalog.GetPickupDef(g.Key);
-                    var name = Util.GenerateColoredString(Language.GetString(def.nameToken), def.baseColor);
-                    return g.Count() > 1 ? $"{g.Count()}x {name}" : name;
+                    return new { def, count = g.Count(), name = Language.GetString(def.nameToken) };
+                });
+
+            // Rarest first, then most copies, then A-Z. Unsorted keeps the order the drone dropped them.
+            if (Plugin.SortChatItems.Value)
+                items = items
+                    .OrderByDescending(x => Rarity(x.def.itemTier))
+                    .ThenByDescending(x => x.count)
+                    .ThenBy(x => x.name, System.StringComparer.CurrentCultureIgnoreCase);
+
+            var names = items
+                .Select(x =>
+                {
+                    var name = Util.GenerateColoredString(x.name, x.def.baseColor);
+                    return x.count > 1 ? $"{x.count}x {name}" : name;
                 })
                 .ToList();
 
