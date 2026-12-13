@@ -138,6 +138,16 @@ namespace JunkDronesPlus
             body && body.name.StartsWith("JunkDroneBody") && body.skillLocator && body.skillLocator.primary;
     }
 
+    internal static class DroneNames
+    {
+        // Tier as the game counts it: 1 + DroneUpgradeHidden count.
+        internal static int Tier(CharacterBody body) =>
+            body && body.inventory ? 1 + body.inventory.GetItemCountEffective(DLC3Content.Items.DroneUpgradeHidden) : 1;
+
+        // "Junk Drone T2"; tier 1 keeps the plain name.
+        internal static string WithTier(string name, int tier) => tier > 1 ? $"{name} T{tier}" : name;
+    }
+
     // Surprise.OnExit is where the drone resets its cooldown and drops all its items,
     // so any droplet created while it runs comes from the drone.
     [HarmonyPatch(typeof(Surprise), nameof(Surprise.OnExit))]
@@ -194,7 +204,7 @@ namespace JunkDronesPlus
             // In multiplayer everyone sees the message, so name the owner; in single player say "you".
             var pcmc = owner.playerCharacterMasterController;
             var recipient = PlayerCharacterMasterController.instances.Count > 1 && pcmc ? pcmc.GetDisplayName() : "you";
-            var message = $"{drone.GetDisplayName()} gave {recipient} {list}.";
+            var message = $"{DroneNames.WithTier(drone.GetDisplayName(), DroneNames.Tier(drone))} gave {recipient} {list}.";
 
             // cEvent is the style the game uses for its own pickup messages.
             Chat.SendBroadcastChat(new Chat.SimpleChatMessage { baseToken = $"<style=cEvent>{message}</style>" });
@@ -276,7 +286,21 @@ namespace JunkDronesPlus
             var suffix = remaining <= 0f
                 ? "<color=#7CFC00>Ready</color>"
                 : $"<color=#FFD700>{FormatTime(remaining)}</color><color=#9A9A9A> / {FormatTime(cooldown.total)}</color>";
-            __instance.nameLabel.text = $"{cachedBestName(__instance)} ({suffix})";
+            __instance.nameLabel.text = $"{ShortName(__instance, body)} ({suffix})";
+        }
+
+        // Util.GetBestBodyName adds the tier as "Junk Drone (Tier 2)" (DRONE_TIER_SUFFIX). With the
+        // cooldown that gets too long for the ally card, so it becomes "Junk Drone T2".
+        private static string ShortName(AllyCardController card, CharacterBody body)
+        {
+            var name = cachedBestName(card);
+            var tier = DroneNames.Tier(body);
+            if (tier <= 1) return name;
+
+            var tierSuffix = Language.GetStringFormatted("DRONE_TIER_SUFFIX", "", tier);
+            return name.EndsWith(tierSuffix)
+                ? DroneNames.WithTier(name.Substring(0, name.Length - tierSuffix.Length).TrimEnd(), tier)
+                : name;
         }
 
         private static string FormatTime(float seconds)

@@ -4,6 +4,7 @@
 
 - Junk Drones now use their ability as soon as it is off cooldown, instead of waiting to catch up to you first. Turn this off with the new `General.UseWhenReady` setting.
 - The ally list now shows "Ready" for drones that haven't used their ability yet, for clients too (before, clients saw no cooldown until the drone's first use).
+- Shorter ally list names: "Junk Drone (Tier 2)" now shows as "Junk Drone T2" in the ally list and chat messages.
 
 ## 1.0.3
 
