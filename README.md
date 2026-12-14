@@ -18,6 +18,8 @@ Junk Drone items go straight into your inventory instead of scattering all over 
 
 ## Configuration
 
+In `BepInEx/config/SeveredEnvy.JunkDronesPlus.cfg`:
+
 | Setting | Default | Description |
 | --- | --- | --- |
 | `General.Enabled` | `true` | Send Junk Drone items to the owner's inventory. |
@@ -30,6 +32,6 @@ Junk Drone items go straight into your inventory instead of scattering all over 
 
 ## Installation
 
-Requires [BepInExPack](https://thunderstore.io/c/riskofrain2/p/bbepis/BepInExPack/). Download the zip from [Thunderstore](https://thunderstore.io/c/riskofrain2/p/SeveredEnvy/JunkDronesPlus/) or [GitHub](https://github.com/hotcatgirl69/ROR2-JunkDronesPlus/releases), then copy its `plugins/JunkDronesPlus` folder into `BepInEx/plugins/`. Settings are in `BepInEx/config/SeveredEnvy.JunkDronesPlus.cfg` after the first launch.
+Requires [BepInExPack](https://thunderstore.io/c/riskofrain2/p/bbepis/BepInExPack/). Download the zip from [Thunderstore](https://thunderstore.io/c/riskofrain2/p/SeveredEnvy/JunkDronesPlus/) or [GitHub](https://github.com/hotcatgirl69/ROR2-JunkDronesPlus/releases), then copy its `plugins/JunkDronesPlus` folder into `BepInEx/plugins/`.
 
 Found a bug? [Open an issue on GitHub](https://github.com/hotcatgirl69/ROR2-JunkDronesPlus/issues).
