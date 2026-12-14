@@ -1,5 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
+  <!-- Basic project settings: the mod's name and where the built file goes. -->
   <PropertyGroup>
     <TargetFramework>netstandard2.1</TargetFramework>
     <LangVersion>latest</LangVersion>
@@ -8,31 +9,43 @@
     <OutputPath>bin\$(Configuration)\JunkDronesPlus\</OutputPath>
   </PropertyGroup>
 
-  <!-- Easiest route: the RoR2 modding NuGet feed.
-       Add https://nuget.bepinex.dev/v3/index.json as a NuGet source. -->
+  <!-- The game and mod loader files the code is built against. -->
   <ItemGroup>
     <PackageReference Include="BepInEx.Core" Version="5.4.*" />
     <PackageReference Include="UnityEngine.Modules" Version="2021.3.33" IncludeAssets="compile" />
     <PackageReference Include="RiskOfRain2.GameLibs" Version="*-*" />
   </ItemGroup>
 
-  <!-- Copy the build into the local r2modman profile. Skipped if the folder doesn't exist. -->
+  <!-- After each build, update the mod in the r2modman Testing profile so it can be tested
+       right away. Skipped if the mod isn't installed there or is turned off in r2modman. -->
   <PropertyGroup>
-    <R2ModmanPlugins>$(AppData)\r2modmanPlus-local\RiskOfRain2\profiles\Testing\BepInEx\plugins</R2ModmanPlugins>
+    <R2ModmanPackage>$(AppData)\r2modmanPlus-local\RiskOfRain2\profiles\Testing\BepInEx\plugins\SeveredEnvy-$(AssemblyName)</R2ModmanPackage>
   </PropertyGroup>
-  <Target Name="CopyToR2Modman" AfterTargets="Build" Condition="Exists('$(R2ModmanPlugins)')">
-    <Copy SourceFiles="$(TargetPath)"
-      DestinationFolder="$(R2ModmanPlugins)\SeveredEnvy-$(AssemblyName)\$(AssemblyName)" />
+  <Target Name="CopyToR2Modman" AfterTargets="Build"
+    Condition="Exists('$(R2ModmanPackage)') And !Exists('$(R2ModmanPackage)\$(AssemblyName)\$(AssemblyName).dll.old')">
+    <ItemGroup>
+      <R2ModmanFiles Include="$(MSBuildProjectDirectory)\Thunderstore\*" />
+      <R2ModmanFiles Include="$(MSBuildProjectDirectory)\README.md" />
+    </ItemGroup>
+    <Copy SourceFiles="@(R2ModmanFiles)" DestinationFolder="$(R2ModmanPackage)" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(R2ModmanPackage)\$(AssemblyName)" />
   </Target>
 
-  <!-- Release builds produce a Thunderstore zip in bin/Thunderstore/. -->
+  <!-- If the mod isn't in the Testing profile yet, say how to add it. -->
+  <Target Name="R2ModmanNotInstalled" AfterTargets="Build"
+    Condition="Exists('$(R2ModmanPackage)\..') And !Exists('$(R2ModmanPackage)')">
+    <Message Importance="high"
+      Text="Not installed in the r2modman Testing profile: import bin\Thunderstore\$(AssemblyName)-*.zip with Import local mod." />
+  </Target>
+
+  <!-- Release builds also make the zip to upload to Thunderstore. Stops if the version
+       numbers in Plugin.cs and the manifest don't match. -->
   <Target Name="PackThunderstore" AfterTargets="Build" Condition="'$(Configuration)' == 'Release'">
     <PropertyGroup>
       <PluginVersion>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(MSBuildProjectDirectory)\Plugin.cs')),
         'VERSION = "([^"]+)"').Groups[1].Value)</PluginVersion>
       <ManifestVersion>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(MSBuildProjectDirectory)\Thunderstore\manifest.json')),
         '"version_number":\s*"([^"]+)"').Groups[1].Value)</ManifestVersion>
-      <!-- Outside OneDrive: it turns this folder into cloud placeholders that can't be deleted. -->
       <PackStaging>$(TEMP)\$(AssemblyName)-thunderstore\</PackStaging>
       <PackDir>$(MSBuildProjectDirectory)\bin\Thunderstore\</PackDir>
     </PropertyGroup>
