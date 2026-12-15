@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using BepInEx;
+using BepInEx.Bootstrap;
 using BepInEx.Configuration;
 using BepInEx.Logging;
 using EntityStates.Drone.DroneJunk;
@@ -14,17 +15,19 @@ using UnityEngine.Networking;
 namespace JunkDronesPlus
 {
     [BepInPlugin(GUID, NAME, VERSION)]
+    [BepInDependency(RiskOfOptionsCompat.GUID, BepInDependency.DependencyFlags.SoftDependency)]
     public class Plugin : BaseUnityPlugin
     {
         public const string GUID = "SeveredEnvy.JunkDronesPlus";
         public const string NAME = "JunkDronesPlus";
-        public const string VERSION = "1.1.0";
+        public const string VERSION = "1.2.0";
 
         internal static ConfigEntry<bool> Enabled;
-        internal static ConfigEntry<bool> ChatMessages;
-        internal static ConfigEntry<bool> ShowCooldown;
+        internal static ConfigEntry<bool> DepositItems;
         internal static ConfigEntry<bool> UseWhenReady;
+        internal static ConfigEntry<bool> ChatMessages;
         internal static ConfigEntry<bool> SortChatItems;
+        internal static ConfigEntry<bool> ShowCooldowns;
         internal static ConfigEntry<bool> CommandCubes;
         internal static ConfigEntry<bool> DebugLogging;
         internal static ManualLogSource Log;
@@ -33,19 +36,24 @@ namespace JunkDronesPlus
         {
             Log = Logger;
             Enabled = Config.Bind("General", "Enabled", true,
-                "Junk Drone items go straight into the owner's inventory.");
-            ChatMessages = Config.Bind("General", "ChatMessages", true,
-                "Announce deposited items in chat.");
-            ShowCooldown = Config.Bind("General", "ShowCooldown", true,
-                "Show each Junk Drone's cooldown next to its name in the ally list. Clients need the mod installed to see it.");
+                "Turns the whole mod on or off.");
+            DepositItems = Config.Bind("General", "DepositItems", true,
+                "Junk Drone items go straight into the owner's inventory instead of dropping on the ground.");
             UseWhenReady = Config.Bind("General", "UseWhenReady", true,
                 "Junk Drones use their ability as soon as it's off cooldown, instead of waiting to catch up to you. Only the host needs this.");
+            ChatMessages = Config.Bind("General", "ChatMessages", true,
+                "Announce deposited items in chat.");
             SortChatItems = Config.Bind("General", "SortChatItems", true,
                 "Sort the items in chat messages: rarest first, then most copies, then alphabetically. Off: the order the drone dropped them.");
+            ShowCooldowns = Config.Bind("General", "ShowCooldowns", true,
+                "Show each Junk Drone's cooldown next to its name in the ally list. Clients need the mod installed to see it.");
             CommandCubes = Config.Bind("Command", "CommandCubes", true,
                 "With the Artifact of Command, Junk Drones drop Command cubes so you choose each item. Turn off to get random items straight into your inventory instead.");
             DebugLogging = Config.Bind("Debug", "DebugLogging", false,
                 "Log deposits to the BepInEx console.");
+
+            if (Chainloader.PluginInfos.ContainsKey(RiskOfOptionsCompat.GUID))
+                RiskOfOptionsCompat.Init(Info.Location);
 
             CooldownSync.Init();
             new Harmony(GUID).PatchAll();
@@ -165,7 +173,7 @@ namespace JunkDronesPlus
 
         private static void Prefix(Surprise __instance)
         {
-            if (!Plugin.Enabled.Value || !NetworkServer.active) return;
+            if (!Plugin.Enabled.Value || !Plugin.DepositItems.Value || !NetworkServer.active) return;
 
             var body = __instance.outer.GetComponent<CharacterBody>();
             if (!body || !body.master) return;
@@ -305,10 +313,19 @@ namespace JunkDronesPlus
 
         private static void Postfix(AllyCardController __instance)
         {
-            if (!Plugin.ShowCooldown.Value || !__instance.sourceMaster) return;
+            if (!__instance.sourceMaster) return;
 
             var body = __instance.sourceMaster.GetBody();
             if (!CooldownSync.IsJunkDrone(body)) return;
+
+            // Turned off mid-run: put the plain name back, since the card won't rewrite it by itself.
+            if (!Plugin.ShowCooldowns.Value || !Plugin.Enabled.Value)
+            {
+                var name = cachedBestName(__instance);
+                if (name != null && __instance.nameLabel.text != name)
+                    __instance.nameLabel.text = name;
+                return;
+            }
 
             // No entry means this body hasn't used its ability yet: new bodies (bought, or carried
             // into a new stage) start ready, and the host sends every stored entry to clients on hello.

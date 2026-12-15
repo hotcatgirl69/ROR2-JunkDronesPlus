@@ -18,15 +18,16 @@ Junk Drone items go straight into your inventory instead of scattering all over 
 
 ## Configuration
 
-In `BepInEx/config/SeveredEnvy.JunkDronesPlus.cfg`:
+In `BepInEx/config/SeveredEnvy.JunkDronesPlus.cfg`, or in game with [Risk of Options](https://thunderstore.io/c/riskofrain2/p/Rune580/Risk_Of_Options/). Changes apply immediately.
 
 | Setting | Default | Description |
 | --- | --- | --- |
-| `General.Enabled` | `true` | Send Junk Drone items to the owner's inventory. |
-| `General.ChatMessages` | `true` | Announce deposited items in chat. |
-| `General.ShowCooldown` | `true` | Show the cooldown next to Junk Drone names in the ally list. |
+| `General.Enabled` | `true` | Turns the whole mod on or off. |
+| `General.DepositItems` | `true` | Send Junk Drone items to the owner's inventory instead of dropping them. |
 | `General.UseWhenReady` | `true` | Use the ability as soon as it is off cooldown, without waiting to catch up to you. |
+| `General.ChatMessages` | `true` | Announce deposited items in chat. |
 | `General.SortChatItems` | `true` | Sort the items in chat messages: rarest first, then most copies, then alphabetically. Off: the order the drone dropped them. |
+| `General.ShowCooldowns` | `true` | Show the cooldown next to Junk Drone names in the ally list. |
 | `Command.CommandCubes` | `true` | With the Artifact of Command, drop Command cubes so you choose each item. Off: random items go straight to your inventory. |
 | `Debug.DebugLogging` | `false` | Log deposits to the BepInEx console. |
 

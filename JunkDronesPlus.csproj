@@ -14,6 +14,7 @@
     <PackageReference Include="BepInEx.Core" Version="5.4.*" />
     <PackageReference Include="UnityEngine.Modules" Version="2021.3.33" IncludeAssets="compile" />
     <PackageReference Include="RiskOfRain2.GameLibs" Version="*-*" />
+    <PackageReference Include="Rune580.Mods.RiskOfRain2.RiskOfOptions" Version="2.8.6" IncludeAssets="compile" />
   </ItemGroup>
 
   <!-- After each build, update the mod in the r2modman Testing profile so it can be tested

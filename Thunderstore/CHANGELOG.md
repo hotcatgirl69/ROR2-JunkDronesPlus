@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.0
+
+- Settings can be changed in game with [Risk of Options](https://thunderstore.io/c/riskofrain2/p/Rune580/Risk_Of_Options/) (optional). Changes apply immediately.
+- `General.Enabled` now turns off the whole mod, including the ally-list cooldown and using the ability when ready, not just item depositing. Item depositing has its own `General.DepositItems` setting.
+- `General.ShowCooldown` is renamed `General.ShowCooldowns`. If you had turned it off, turn it off again.
+- Turning off the cooldown display mid-run now removes it from the ally list instead of leaving the last time showing.
+
 ## 1.1.0
 
 - Junk Drones now use their ability as soon as it is off cooldown, instead of waiting to catch up to you first. Turn this off with the new `General.UseWhenReady` setting.
